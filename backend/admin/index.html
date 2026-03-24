@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedGoTrip Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .sidebar a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            padding: 10px 20px;
+            display: block;
+            transition: all 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding-left: 30px;
+        }
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        .main-content {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .stat-icon {
+            font-size: 40px;
+            color: #ff6b35;
+        }
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .package-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .highlight-tag, .inclusion-tag {
+            display: inline-block;
+            background: #f0f9ff;
+            color: #0369a1;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .highlight-tag i, .inclusion-tag i {
+            margin-left: 5px;
+            cursor: pointer;
+            color: #ef4444;
+        }
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Login Page -->
+        <div id="loginPage" style="display: none;">
+            <div class="container">
+                <div class="login-container">
+                    <h2 class="text-center mb-4">RedGoTrip Admin</h2>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" style="display: none;">
+            <div class="container-fluid">
+                <div class="row">
+                    <!-- Sidebar -->
+                    <div class="col-md-2 p-0">
+                        <div class="sidebar">
+                            <div class="p-3">
+                                <h4>RedGoTrip</h4>
+                                <p class="text-white-50">Admin Panel</p>
+                            </div>
+                            <nav>
+                                <a href="#" class="active" onclick="showSection('dashboard')">
+                                    <i class="fas fa-dashboard"></i> Dashboard
+                                </a>
+                                <a href="#" onclick="showSection('packages')">
+                                    <i class="fas fa-box"></i> Packages
+                                </a>
+                                <a href="#" onclick="showSection('bookings')">
+                                    <i class="fas fa-calendar"></i> Bookings
+                                </a>
+                                <a href="#" onclick="showSection('addPackage')">
+                                    <i class="fas fa-plus-circle"></i> Add Package
+                                </a>
+                                <a href="#" onclick="logout()">
+                                    <i class="fas fa-sign-out"></i> Logout
+                                </a>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <!-- Main Content -->
+                    <div class="col-md-10 main-content">
+                        <!-- Dashboard Section -->
+                        <div id="dashboardSection">
+                            <h2 class="mb-4">Dashboard</h2>
+                            <div class="row" id="dashboardStats"></div>
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <div class="stat-card">
+                                        <h4>Recent Bookings</h4>
+                                        <div class="table-responsive">
+                                            <table class="table" id="recentBookingsTable"></table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Packages Section -->
+                        <div id="packagesSection" style="display: none;">
+                            <h2 class="mb-4">Manage Packages</h2>
+                            <div class="stat-card">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="packagesTable"></table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bookings Section -->
+                        <div id="bookingsSection" style="display: none;">
+                            <h2 class="mb-4">Manage Bookings</h2>
+                            <div class="stat-card">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="bookingsTable"></table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Add Package Section -->
+                        <div id="addPackageSection" style="display: none;">
+                            <h2 class="mb-4">Add New Package</h2>
+                            <div class="package-form">
+                                <form id="packageForm" enctype="multipart/form-data">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Package Title *</label>
+                                            <input type="text" class="form-control" name="title" required>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">Duration *</label>
+                                            <input type="text" class="form-control" name="duration" placeholder="5N/6D" required>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">Type</label>
+                                            <select class="form-control" name="type">
+                                                <option value="featured">Featured</option>
+                                                <option value="honeymoon">Honeymoon</option>
+                                                <option value="family">Family</option>
+                                                <option value="adventure">Adventure</option>
+                                                <option value="luxury">Luxury</option>
+                                                <option value="budget">Budget</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Destinations *</label>
+                                        <input type="text" class="form-control" name="destinations" placeholder="Srinagar - Gulmarg - Pahalgam" required>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Price (₹) *</label>
+                                            <input type="number" class="form-control" name="price" required>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Original Price (₹)</label>
+                                            <input type="number" class="form-control" name="original_price">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Discount (%)</label>
+                                            <input type="text" class="form-control" name="discount" placeholder="17%">
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">Rating</label>
+                                            <input type="number" step="0.1" class="form-control" name="rating" placeholder="4.8">
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">Reviews</label>
+                                            <input type="number" class="form-control" name="reviews" placeholder="128">
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">Trending</label>
+                                            <select class="form-control" name="trending">
+                                                <option value="0">No</option>
+                                                <option value="1">Yes</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">Status</label>
+                                            <select class="form-control" name="status">
+                                                <option value="active">Active</option>
+                                                <option value="inactive">Inactive</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Highlights</label>
+                                        <div class="input-group mb-2">
+                                            <input type="text" class="form-control" id="highlightInput" placeholder="Add a highlight">
+                                            <button class="btn btn-outline-primary" type="button" onclick="addHighlight()">Add</button>
+                                        </div>
+                                        <div id="highlightsContainer" class="border p-2 rounded"></div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Inclusions</label>
+                                        <div class="input-group mb-2">
+                                            <input type="text" class="form-control" id="inclusionInput" placeholder="Add an inclusion">
+                                            <button class="btn btn-outline-primary" type="button" onclick="addInclusion()">Add</button>
+                                        </div>
+                                        <div id="inclusionsContainer" class="border p-2 rounded"></div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Package Images</label>
+                                        <input type="file" class="form-control" name="images" multiple accept="image/*" onchange="previewImages(this)">
+                                        <div id="imagePreview" class="mt-2"></div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary">Save Package</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+        let highlights = [];
+        let inclusions = [];
+
+        // Check if logged in
+        if (token) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            loadDashboard();
+        } else {
+            document.getElementById('loginPage').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('https://www.redgotrips.com/backend/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    token = data.token;
+                    document.getElementById('loginPage').style.display = 'none';
+                    document.getElementById('adminPanel').style.display = 'block';
+                    loadDashboard();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Login failed');
+            }
+        });
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            token = null;
+            document.getElementById('loginPage').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        // Show sections
+        function showSection(section) {
+            document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+            event.target.closest('a').classList.add('active');
+
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('packagesSection').style.display = 'none';
+            document.getElementById('bookingsSection').style.display = 'none';
+            document.getElementById('addPackageSection').style.display = 'none';
+
+            if (section === 'dashboard') {
+                document.getElementById('dashboardSection').style.display = 'block';
+                loadDashboard();
+            } else if (section === 'packages') {
+                document.getElementById('packagesSection').style.display = 'block';
+                loadPackages();
+            } else if (section === 'bookings') {
+                document.getElementById('bookingsSection').style.display = 'block';
+                loadBookings();
+            } else if (section === 'addPackage') {
+                document.getElementById('addPackageSection').style.display = 'block';
+                resetForm();
+            }
+        }
+
+        // Load dashboard
+        async function loadDashboard() {
+            try {
+                const response = await fetch('https://www.redgotrips.com/backend/api/admin/dashboard', {
+                    headers: { 'x-auth-token': token }
+                });
+                const data = await response.json();
+
+                document.getElementById('dashboardStats').innerHTML = `
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-box"></i></div>
+                            <h3>${data.totalPackages}</h3>
+                            <p>Total Packages</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-calendar"></i></div>
+                            <h3>${data.totalBookings}</h3>
+                            <p>Total Bookings</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                            <h3>₹${data.totalRevenue}</h3>
+                            <p>Total Revenue</p>
+                        </div>
+                    </div>
+                `;
+
+                let bookingsHtml = '<thead><tr><th>Booking ID</th><th>Package</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>';
+                data.recentBookings.forEach(booking => {
+                    bookingsHtml += `<tr>
+                        <td>${booking.booking_id}</td>
+                        <td>${booking.package_title}</td>
+                        <td>${booking.customer_name}</td>
+                        <td>₹${booking.total_amount}</td>
+                        <td><span class="badge bg-${booking.booking_status === 'confirmed' ? 'success' : 'warning'}">${booking.booking_status}</span></td>
+                    </tr>`;
+                });
+                bookingsHtml += '</tbody>';
+                document.getElementById('recentBookingsTable').innerHTML = bookingsHtml;
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // Load packages
+        async function loadPackages() {
+            try {
+                const response = await fetch('https://www.redgotrips.com/backend/api/admin/packages', {
+                    headers: { 'x-auth-token': token }
+                });
+                const packages = await response.json();
+
+                let html = '<thead><tr><th>ID</th><th>Title</th><th>Price</th><th>Bookings</th><th>Revenue</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+                packages.forEach(pkg => {
+                    html += `<tr>
+                        <td>${pkg.id}</td>
+                        <td>${pkg.title}</td>
+                        <td>₹${pkg.price}</td>
+                        <td>${pkg.total_bookings || 0}</td>
+                        <td>₹${pkg.revenue || 0}</td>
+                        <td><span class="badge bg-${pkg.status === 'active' ? 'success' : 'secondary'}">${pkg.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editPackage(${pkg.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="deletePackage(${pkg.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                });
+                html += '</tbody>';
+                document.getElementById('packagesTable').innerHTML = html;
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // Load bookings
+        async function loadBookings() {
+            try {
+                const response = await fetch('https://www.redgotrips.com/backend/api/bookings', {
+                    headers: { 'x-auth-token': token }
+                });
+                const bookings = await response.json();
+
+                let html = '<thead><tr><th>Booking ID</th><th>Package</th><th>Customer</th><th>Travel Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+                bookings.forEach(booking => {
+                    html += `<tr>
+                        <td>${booking.booking_id}</td>
+                        <td>${booking.package_title}</td>
+                        <td>${booking.customer_name}</td>
+                        <td>${new Date(booking.travel_date).toLocaleDateString()}</td>
+                        <td>₹${booking.total_amount}</td>
+                        <td>
+                            <span class="badge bg-${booking.booking_status === 'confirmed' ? 'success' : 'danger'}">${booking.booking_status}</span>
+                        </td>
+                        <td>
+                            <select class="form-select form-select-sm" onchange="updateBookingStatus(${booking.id}, this.value)">
+                                <option value="confirmed" ${booking.booking_status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                <option value="completed" ${booking.booking_status === 'completed' ? 'selected' : ''}>Completed</option>
+                                <option value="cancelled" ${booking.booking_status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                    </tr>`;
+                });
+                html += '</tbody>';
+                document.getElementById('bookingsTable').innerHTML = html;
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // Add highlight
+        function addHighlight() {
+            const input = document.getElementById('highlightInput');
+            if (input.value.trim()) {
+                highlights.push(input.value.trim());
+                renderHighlights();
+                input.value = '';
+            }
+        }
+
+        // Add inclusion
+        function addInclusion() {
+            const input = document.getElementById('inclusionInput');
+            if (input.value.trim()) {
+                inclusions.push(input.value.trim());
+                renderInclusions();
+                input.value = '';
+            }
+        }
+
+        // Render highlights
+        function renderHighlights() {
+            const container = document.getElementById('highlightsContainer');
+            container.innerHTML = highlights.map((h, i) => 
+                `<span class="highlight-tag">${h} <i class="fas fa-times" onclick="removeHighlight(${i})"></i></span>`
+            ).join('');
+        }
+
+        // Render inclusions
+        function renderInclusions() {
+            const container = document.getElementById('inclusionsContainer');
+            container.innerHTML = inclusions.map((i, idx) => 
+                `<span class="inclusion-tag">${i} <i class="fas fa-times" onclick="removeInclusion(${idx})"></i></span>`
+            ).join('');
+        }
+
+        // Remove highlight
+        function removeHighlight(index) {
+            highlights.splice(index, 1);
+            renderHighlights();
+        }
+
+        // Remove inclusion
+        function removeInclusion(index) {
+            inclusions.splice(index, 1);
+            renderInclusions();
+        }
+
+        // Preview images
+        function previewImages(input) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            
+            if (input.files) {
+                for (let file of input.files) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'image-preview';
+                        preview.appendChild(img);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('packageForm').reset();
+            highlights = [];
+            inclusions = [];
+            renderHighlights();
+            renderInclusions();
+            document.getElementById('imagePreview').innerHTML = '';
+        }
+
+        // Submit package form
+        document.getElementById('packageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            formData.append('highlights', JSON.stringify(highlights));
+            formData.append('inclusions', JSON.stringify(inclusions));
+
+            try {
+                const response = await fetch('https://www.redgotrips.com/backend/api/packages', {
+                    method: 'POST',
+                    headers: { 'x-auth-token': token },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('Package added successfully');
+                    resetForm();
+                    showSection('packages');
+                    loadPackages();
+                } else {
+                    const data = await response.json();
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Failed to add package');
+            }
+        });
+
+        // Delete package
+        async function deletePackage(id) {
+            if (confirm('Are you sure you want to delete this package?')) {
+                try {
+                    const response = await fetch(`https://www.redgotrips.com/backend/api/packages/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'x-auth-token': token }
+                    });
+
+                    if (response.ok) {
+                        alert('Package deleted successfully');
+                        loadPackages();
+                    }
+                } catch (error) {
+                    alert('Failed to delete package');
+                }
+            }
+        }
+
+        // Update booking status
+        async function updateBookingStatus(id, status) {
+            try {
+                const response = await fetch(`https://www.redgotrips.com/backend/api/bookings/${id}/status`, {
+                    method: 'PATCH',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'x-auth-token': token 
+                    },
+                    body: JSON.stringify({ booking_status: status })
+                });
+
+                if (response.ok) {
+                    alert('Booking status updated');
+                }
+            } catch (error) {
+                alert('Failed to update booking');
+            }
+        }
+    </script>
+</body>
+</html>
